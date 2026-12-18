@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Save test</title>
+<style>
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#fff;color:#10202c;padding:16px}
+h1{font-size:22px;margin:0 0 4px}p{margin:4px 0 12px}
+table{border-collapse:collapse;width:100%;max-width:760px}td{border:1px solid #ccd;padding:8px;vertical-align:top}td:first-child{font-weight:700;width:38%;background:#f3f6f8}
+.big{font-size:28px;font-weight:800}.ok{color:#11793f}.no{color:#c0392b}code{word-break:break-all;font-size:13px}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #889;background:#fff;cursor:pointer;margin-top:12px}
+</style></head><body>
+<h1>Save test for Google Sites</h1>
+<p>Put this in a Google Sites embed (the same way as the simulator), then <b>refresh the page 2 or 3 times</b> and take a screenshot.</p>
+<table>
+<tr><td>Times this page has loaded here</td><td class="big" id="count">…</td></tr>
+<tr><td>Can it save?</td><td id="can">…</td></tr>
+<tr><td>Address it runs at</td><td><code id="origin">…</code></td></tr>
+<tr><td>Same address as last time?</td><td id="same">…</td></tr>
+<tr><td>Inside a frame?</td><td id="frame">…</td></tr>
+<tr><td>Browser</td><td><code id="ua">…</code></td></tr>
+</table>
+<button type="button" id="reset">Start the count over</button>
+<script>
+const $=id=>document.getElementById(id);
+let can=false,count=0,last=null;
+try{const k="wrlSaveTest";const v=JSON.parse(localStorage.getItem(k)||"null")||{n:0,origin:null};last=v.origin;count=v.n+1;
+ localStorage.setItem(k,JSON.stringify({n:count,origin:location.origin}));can=JSON.parse(localStorage.getItem(k)).n===count}catch(e){$("can").textContent="No: "+e.name}
+if(can){$("can").innerHTML='<span class="ok">Yes</span>'}else if($("can").textContent==="…")$("can").innerHTML='<span class="no">No</span>';
+$("count").textContent=can?count:"–";
+$("count").className="big "+(count>1?"ok":"no");
+$("origin").textContent=location.origin+"  (full: "+location.href.slice(0,140)+(location.href.length>140?"…":"")+")";
+$("same").innerHTML=last==null?"(first load, or nothing was kept)":(last===location.origin?'<span class="ok">Yes</span>':'<span class="no">No, last time it was '+last.replace(/[<>&]/g,"")+'</span>');
+let fr="No";try{fr=window.top!==window?"Yes":"No"}catch(e){fr="Yes (cross-site)"}$("frame").textContent=fr;
+$("ua").textContent=navigator.userAgent;
+$("reset").onclick=()=>{try{localStorage.removeItem("wrlSaveTest")}catch(e){}location.reload()};
+</script>
+</body></html>
